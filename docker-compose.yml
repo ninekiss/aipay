@@ -4,9 +4,11 @@ services:
   aipay:
     build: .
     container_name: aipay-simulator
-    ports:
-      - "5050:5050"
+    # ports:
+      # - "5050:5050"
     restart: unless-stopped
-    # 关键配置：使容器能够通过 host.docker.internal 访问到宿主机的其他服务（如运行在 3003 端口的 New-API）
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+    networks:
+      - gateway-net
+networks:
+  gateway-net:
+    external: true

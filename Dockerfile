@@ -6,6 +6,7 @@ WORKDIR /app
 # 提前安装依赖，利用 Docker 缓存层
 # 兼容标准 pip 直接从您的 pyproject.toml 安装依赖
 COPY pyproject.toml .
+COPY .env .
 RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir . || \
     pip install --no-cache-dir "flask>=3.1.3" "requests>=2.34.2"

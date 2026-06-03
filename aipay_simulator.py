@@ -1,4 +1,5 @@
 import hashlib
+import os
 import time
 import urllib.parse
 from flask import Flask, request, render_template_string, redirect, jsonify
@@ -6,16 +7,19 @@ import requests
 
 app = Flask(__name__)
 
+from dotenv import load_dotenv
+load_dotenv()
+
 # ==================== 全局配置 ====================
 # 1. 易支付测试密钥（必须与 New-API 后台设置一致）
-SECURITY_KEY = "aipay_secret_666"
-PORT = 5050
+SECURITY_KEY = os.getenv("SECURITY_KEY", "aipay_secret_666")  # 易支付 MD5 签名密钥
+PORT = int(os.getenv("PORT", 5050))  # Flask 运行端口
 
 # 2. 实战联调配置
 # 🚨 极重要：这里的 TOKEN 必须是「系统设置 -> 个人设置 -> 生成系统访问令牌」获取的值。
-NEW_API_BASE_URL = "http://127.0.0.1:3003"  # 您的 New-API 运行地址
-NEW_API_ADMIN_TOKEN = "rK1xmpoZzNOrbXlrkAjZ8z1rzjADAT0="                    # 您的系统访问令牌
-NEW_API_ADMIN_USER_ID = "1"                 # 管理员的用户ID（通常为 1）
+NEW_API_BASE_URL = os.getenv("NEW_API_BASE_URL", "http://new-api:3000/")  # 您的 New-API 运行地址
+NEW_API_ADMIN_TOKEN = os.getenv("NEW_API_ADMIN_TOKEN", "")  # 您的系统访问令牌
+NEW_API_ADMIN_USER_ID = os.getenv("NEW_API_ADMIN_USER_ID", "1")  # 管理员的用户ID（通常为 1）
 # =================================================
 
 # 易支付标准 MD5 签名算法
@@ -290,10 +294,10 @@ def pay_confirm():
 
     if notify_url:
         # 智能路径修正逻辑
-        if "127.0.0.1" in notify_url:
-            notify_url = notify_url.replace("127.0.0.1", "host.docker.internal")
-        elif "localhost" in notify_url:
-            notify_url = notify_url.replace("localhost", "host.docker.internal")
+        # if "127.0.0.1" in notify_url:
+        #     notify_url = notify_url.replace("127.0.0.1", "host.docker.internal")
+        # elif "localhost" in notify_url:
+        #     notify_url = notify_url.replace("localhost", "host.docker.internal")
 
         try:
             print(f"[AI Pay] 正在发送智能修正后的易支付异步回调: {notify_url}")
@@ -467,10 +471,10 @@ def process_redeem():
 
     # 智能路径修正逻辑（容器访问宿主机）
     api_url = NEW_API_BASE_URL
-    if "127.0.0.1" in api_url:
-        api_url = api_url.replace("127.0.0.1", "host.docker.internal")
-    elif "localhost" in api_url:
-        api_url = api_url.replace("localhost", "host.docker.internal")
+    # if "127.0.0.1" in api_url:
+    #     api_url = api_url.replace("127.0.0.1", "host.docker.internal")
+    # elif "localhost" in api_url:
+    #     api_url = api_url.replace("localhost", "host.docker.internal")
 
     # A. 搜索找到用户的真实 User ID
     user_id, found_username = get_user_id_by_keyword(account, api_url, NEW_API_ADMIN_TOKEN, NEW_API_ADMIN_USER_ID)
